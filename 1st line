@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Hustle Post Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #6366f1, #a855f7); }
+    .template-card:hover { transform: translateY(-4px); transition: all 0.2s; }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+  <!-- Header -->
+  <header class="gradient-bg text-white py-10">
+    <div class="max-w-4xl mx-auto text-center px-4">
+      <h1 class="text-4xl font-bold mb-2">📱 AI Hustle Social Post Generator</h1>
+      <p class="text-lg opacity-90">Pick a template → Customize → Copy → Post</p>
+    </div>
+  </header>
+
+  <!-- Templates -->
+  <main class="max-w-5xl mx-auto py-10 px-6">
+    <h2 class="text-2xl font-bold mb-6">Choose a Template</h2>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <button onclick="selectTemplate('carousel')" class="template-card bg-white p-6 rounded-xl shadow text-left">
+        <div class="text-2xl mb-2">🪝</div>
+        <h3 class="font-semibold">Hook Carousel</h3>
+        <p class="text-sm text-gray-500">Perfect for IG/LinkedIn</p>
+      </button>
+      <button onclick="selectTemplate('video')" class="template-card bg-white p-6 rounded-xl shadow text-left">
+        <div class="text-2xl mb-2">🎥</div>
+        <h3 class="font-semibold">Video Script</h3>
+        <p class="text-sm text-gray-500">TikTok/Reels</p>
+      </button>
+      <button onclick="selectTemplate('thread')" class="template-card bg-white p-6 rounded-xl shadow text-left">
+        <div class="text-2xl mb-2">🧵</div>
+        <h3 class="font-semibold">Twitter/X Thread</h3>
+        <p class="text-sm text-gray-500">Engagement Boost</p>
+      </button>
+      <button onclick="selectTemplate('value')" class="template-card bg-white p-6 rounded-xl shadow text-left">
+        <div class="text-2xl mb-2">📊</div>
+        <h3 class="font-semibold">Value Post</h3>
+        <p class="text-sm text-gray-500">Tips & Before/After</p>
+      </button>
+      <button onclick="selectTemplate('testimonial')" class="template-card bg-white p-6 rounded-xl shadow text-left">
+        <div class="text-2xl mb-2">🙋</div>
+        <h3 class="font-semibold">Testimonial/Proof</h3>
+        <p class="text-sm text-gray-500">Social Proof Post</p>
+      </button>
+    </div>
+
+    <!-- Customization Form -->
+    <section id="form-section" class="hidden mt-10">
+      <h2 class="text-xl font-bold mb-4">✏️ Customize Your Post</h2>
+      <div class="grid md:grid-cols-2 gap-6 bg-white p-6 rounded-xl shadow">
+        <input id="business" placeholder="Your Hustle (e.g., AI Prompt Pack)" class="border rounded p-3 w-full" />
+        <input id="painPoint" placeholder="Main Pain Point" class="border rounded p-3 w-full" />
+        <input id="solution" placeholder="Your Solution" class="border rounded p-3 w-full" />
+        <input id="benefit" placeholder="Key Benefit/Result" class="border rounded p-3 w-full" />
+        <input id="cta" placeholder="Call to Action" class="border rounded p-3 w-full" />
+        <input id="price" placeholder="Price (optional)" class="border rounded p-3 w-full" />
+      </div>
+      <button onclick="generatePost()" class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg shadow font-medium">
+        🚀 Generate Post
+      </button>
+    </section>
+
+    <!-- Generated Post -->
+    <section id="output-section" class="hidden mt-10">
+      <div class="bg-white p-6 rounded-xl shadow">
+        <h2 class="text-xl font-bold mb-4">📋 Your Generated Post</h2>
+        <pre id="post-output" class="whitespace-pre-line text-gray-800 p-4 bg-gray-50 border rounded"></pre>
+        <div class="flex gap-4 mt-4">
+          <button onclick="copyPost()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded">✅ Copy</button>
+          <button onclick="resetForm()" class="bg-gray-200 hover:bg-gray-300 px-5 py-2 rounded">↩️ Reset</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let selectedTemplate = '';
+    const templates = {
+      carousel: `🪝 Slide 1: [painPoint]
+📌 Slide 2: [solution]
+✨ Slide 3: [benefit]
+➡️ Slide 4: [cta] (Price: [price])`,
+      video: `🎥 HOOK: [painPoint]
+⚡ BODY: [solution]. [benefit].
+🔥 CTA: [cta] (Price: [price])`,
+      thread: `🧵 Tweet 1: [benefit] using [solution] 👇
+Tweet 2: Problem → [painPoint]
+Tweet 3: Solution → [solution]
+Tweet 4: Result → [benefit]
+Tweet 5: Why it works → simple & fast
+Tweet 6: CTA → [cta] (Price: [price])`,
+      value: `📊 3 Mistakes People Make in [business]:
+❌ [painPoint]
+✅ Fix: [solution]
+Result: [benefit]
+👉 [cta] (Price: [price])`,
+      testimonial: `🙋 BEFORE: [painPoint]
+✅ AFTER: [solution]
+🎯 RESULT: [benefit]
+👉 Ready for your transformation? [cta] (Price: [price])`
+    };
+
+    function selectTemplate(t) {
+      selectedTemplate = t;
+      document.getElementById("form-section").classList.remove("hidden");
+      document.getElementById("output-section").classList.add("hidden");
+      window.scrollTo({ top: 300, behavior: "smooth" });
+    }
+
+    function generatePost() {
+      if (!selectedTemplate) return alert("Please select a template first!");
+      let post = templates[selectedTemplate];
+      ["business","painPoint","solution","benefit","cta","price"].forEach(id=>{
+        const val = document.getElementById(id).value || `[${id}]`;
+        post = post.replaceAll(`[${id}]`, val);
+      });
+      document.getElementById("post-output").textContent = post;
+      document.getElementById("output-section").classList.remove("hidden");
+      window.scrollTo({ top: 600, behavior: "smooth" });
+    }
+
+    function copyPost() {
+      navigator.clipboard.writeText(document.getElementById("post-output").textContent);
+      alert("✅ Post copied to clipboard!");
+    }
+
+    function resetForm() {
+      document.querySelectorAll("input").forEach(i => i.value = "");
+      document.getElementById("form-section").classList.add("hidden");
+      document.getElementById("output-section").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
